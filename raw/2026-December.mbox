@@ -201,3 +201,126 @@ On 11/26/2026 4:04 AM, Gabor Grothendieck wrote:
 >
 
 
+From er|nm@hodge@@ @end|ng |rom gm@||@com  Wed Dec  9 20:17:51 2026
+From: er|nm@hodge@@ @end|ng |rom gm@||@com (Erin Hodgess)
+Date: Wed, 9 Dec 2026 12:17:51 -0700
+Subject: [R] Trouble loading libraries
+Message-ID: <CACxE24mOQ2MSoFFDpqq7ohXr78MfsmLvmJUCip3XPvdsnYKftw@mail.gmail.com>
+
+Hello!
+
+I had trouble loading the caret package on Sunday on R-4.6.1.  I downloaded
+R-4.6.2 and got the same error message.
+caret.dll not designed to run on Windows or contains an error.
+
+I restarted, same thing.  I uninstalled R-4.6.2 and re-installed it today.
+I tried with another package, same thing, from CLI with no-restore.
+Here is the R error message.
+
+> library(BSDA)
+Loading required package: lattice
+Error: package or namespace load failed for 'BSDA' in inDL(x,
+as.logical(local), as.logical(now), ...):
+ unable to load shared object
+'C:/Users/erinm/AppData/Local/R/win-library/4.6/class/libs/x64/class.dll':
+  LoadLibrary failure:  An Application Control policy has blocked this file.
+>
+Has anyone else run into this issue, please?
+
+Thank you,
+Erin
+
+Erin Hodgess, PhD
+mailto: erinm.hodgess at gmail.com
+
+	[[alternative HTML version deleted]]
+
+
+From kry|ov@r00t @end|ng |rom gm@||@com  Wed Dec  9 20:33:37 2026
+From: kry|ov@r00t @end|ng |rom gm@||@com (Ivan Krylov)
+Date: Wed, 9 Dec 2026 22:33:37 +0300
+Subject: [R] Trouble loading libraries
+In-Reply-To: <CACxE24mOQ2MSoFFDpqq7ohXr78MfsmLvmJUCip3XPvdsnYKftw@mail.gmail.com>
+References: <CACxE24mOQ2MSoFFDpqq7ohXr78MfsmLvmJUCip3XPvdsnYKftw@mail.gmail.com>
+Message-ID: <20261209223337.2d4d7be0@Tarkus>
+
+? Wed, 9 Dec 2026 12:17:51 -0700
+Erin Hodgess <erinm.hodgess at gmail.com> ?????:
+
+> 'C:/Users/erinm/AppData/Local/R/win-library/4.6/class/libs/x64/class.dll':
+>   LoadLibrary failure:  An Application Control policy has blocked
+> this file.
+
+The sessionInfo() output could be useful here. Is this on a personal or
+a university-issued computer?
+
+"Application Control policy" hints that this might be due to Windows
+11's "Smart App Control" preventing unsigned dynamic libraries from
+being loaded [*]. If this is the case, going to Windows Security -> App
+& browser control -> Smart App Control and either adding an exception
+for the R library or turning it off completely should help.
+
+If this is a university-issued computer, the problem could also be due
+to "App Control for Business", for which there's no easy solution.
+
+-- 
+Best regards,
+Ivan
+
+https://learn.microsoft.com/en-us/answers/questions/6075657/how-to-fix-vscode-exe-file-blocked-by-windows-appl
+
+
+From er|nm@hodge@@ @end|ng |rom gm@||@com  Wed Dec  9 20:39:01 2026
+From: er|nm@hodge@@ @end|ng |rom gm@||@com (Erin Hodgess)
+Date: Wed, 9 Dec 2026 12:39:01 -0700
+Subject: [R] Trouble loading libraries
+In-Reply-To: <20261209223337.2d4d7be0@Tarkus>
+References: <CACxE24mOQ2MSoFFDpqq7ohXr78MfsmLvmJUCip3XPvdsnYKftw@mail.gmail.com>
+ <20261209223337.2d4d7be0@Tarkus>
+Message-ID: <CACxE24=kDyN7O4OPW2Djm13T8C57m5UhzNtr13HJ04caoZE7DQ@mail.gmail.com>
+
+Thank you for your answer.
+
+This is a personal laptop.
+
+It worked like a charm!
+
+Thank you so much!
+
+Erin Hodgess, PhD
+mailto: erinm.hodgess at gmail.com
+
+
+On Wed, Dec 9, 2026 at 12:33?PM Ivan Krylov <krylov.r00t at gmail.com> wrote:
+
+> ? Wed, 9 Dec 2026 12:17:51 -0700
+> Erin Hodgess <erinm.hodgess at gmail.com> ?????:
+>
+> >
+> 'C:/Users/erinm/AppData/Local/R/win-library/4.6/class/libs/x64/class.dll':
+> >   LoadLibrary failure:  An Application Control policy has blocked
+> > this file.
+>
+> The sessionInfo() output could be useful here. Is this on a personal or
+> a university-issued computer?
+>
+> "Application Control policy" hints that this might be due to Windows
+> 11's "Smart App Control" preventing unsigned dynamic libraries from
+> being loaded [*]. If this is the case, going to Windows Security -> App
+> & browser control -> Smart App Control and either adding an exception
+> for the R library or turning it off completely should help.
+>
+> If this is a university-issued computer, the problem could also be due
+> to "App Control for Business", for which there's no easy solution.
+>
+> --
+> Best regards,
+> Ivan
+>
+>
+> https://learn.microsoft.com/en-us/answers/questions/6075657/how-to-fix-vscode-exe-file-blocked-by-windows-appl
+>
+
+	[[alternative HTML version deleted]]
+
+

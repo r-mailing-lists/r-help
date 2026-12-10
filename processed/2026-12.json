@@ -23,6 +23,62 @@
       "thread_depth": 0,
       "month": "2026-12",
       "source_url": "https://stat.ethz.ch/pipermail/r-help/2026-December/481899.html"
+    },
+    {
+      "id": "msg-948a25956366",
+      "message_id": "<CACxE24mOQ2MSoFFDpqq7ohXr78MfsmLvmJUCip3XPvdsnYKftw@mail.gmail.com>",
+      "from_name": "Erin Hodgess",
+      "from_email_hash": "ac639128bb874866c754d5dc13bfc895ac4076b6eeee1c741127f9a3c34dd723",
+      "date": "2026-12-09T19:17:51Z",
+      "subject": "[R] Trouble loading libraries",
+      "subject_clean": "Trouble loading libraries",
+      "in_reply_to": null,
+      "references": [],
+      "body_plain": "Hello!\n\nI had trouble loading the caret package on Sunday on R-4.6.1.  I downloaded\nR-4.6.2 and got the same error message.\ncaret.dll not designed to run on Windows or contains an error.\n\nI restarted, same thing.  I uninstalled R-4.6.2 and re-installed it today.\nI tried with another package, same thing, from CLI with no-restore.\nHere is the R error message.\n\n> library(BSDA)\nLoading required package: lattice\nError: package or namespace load failed for 'BSDA' in inDL(x,\nas.logical(local), as.logical(now), ...):\n unable to load shared object\n'C:/Users/erinm/AppData/Local/R/win-library/4.6/class/libs/x64/class.dll':\n  LoadLibrary failure:  An Application Control policy has blocked this file.\n>\nHas anyone else run into this issue, please?\n\nThank you,\nErin\n\nErin Hodgess, PhD\nmailto: erinm.hodgess at gmail.com\n\n\t[[alternative HTML version deleted]]",
+      "body_snippet": "Hello!\n\nI had trouble loading the caret package on Sunday on R-4.6.1.  I downloaded\nR-4.6.2 and got the same error message.\ncaret.dll not designed to run on Windows or contains an error.\n\nI restarted,",
+      "thread_id": "thread-948a25956366",
+      "thread_depth": 0,
+      "month": "2026-12",
+      "source_url": "https://stat.ethz.ch/pipermail/r-help/2026-December/481900.html"
+    },
+    {
+      "id": "msg-aacceff113f2",
+      "message_id": "<20261209223337.2d4d7be0@Tarkus>",
+      "from_name": "Ivan Krylov",
+      "from_email_hash": "72bda76034efaa18cd166b722c373c5159885b988468de351df8992020f3856a",
+      "date": "2026-12-09T19:33:37Z",
+      "subject": "[R] Trouble loading libraries",
+      "subject_clean": "Trouble loading libraries",
+      "in_reply_to": "<CACxE24mOQ2MSoFFDpqq7ohXr78MfsmLvmJUCip3XPvdsnYKftw@mail.gmail.com>",
+      "references": [
+        "<CACxE24mOQ2MSoFFDpqq7ohXr78MfsmLvmJUCip3XPvdsnYKftw@mail.gmail.com>"
+      ],
+      "body_plain": "? Wed, 9 Dec 2026 12:17:51 -0700\nErin Hodgess <erinm.hodgess at gmail.com> ?????:\n\n> 'C:/Users/erinm/AppData/Local/R/win-library/4.6/class/libs/x64/class.dll':\n>   LoadLibrary failure:  An Application Control policy has blocked\n> this file.\n\nThe sessionInfo() output could be useful here. Is this on a personal or\na university-issued computer?\n\n\"Application Control policy\" hints that this might be due to Windows\n11's \"Smart App Control\" preventing unsigned dynamic libraries from\nbeing loaded [*]. If this is the case, going to Windows Security -> App\n& browser control -> Smart App Control and either adding an exception\nfor the R library or turning it off completely should help.\n\nIf this is a university-issued computer, the problem could also be due\nto \"App Control for Business\", for which there's no easy solution.\n\n-- \nBest regards,\nIvan\n\nhttps://learn.microsoft.com/en-us/answers/questions/6075657/how-to-fix-vscode-exe-file-blocked-by-windows-appl",
+      "body_snippet": "? Wed, 9 Dec 2026 12:17:51 -0700\nErin Hodgess <erinm.hodgess at gmail.com> ?????:\n\n> 'C:/Users/erinm/AppData/Local/R/win-library/4.6/class/libs/x64/class.dll':\n>   LoadLibrary failure:  An Application",
+      "thread_id": "thread-948a25956366",
+      "thread_depth": 1,
+      "month": "2026-12",
+      "source_url": "https://stat.ethz.ch/pipermail/r-help/2026-December/481901.html"
+    },
+    {
+      "id": "msg-59af4b801119",
+      "message_id": "<CACxE24=kDyN7O4OPW2Djm13T8C57m5UhzNtr13HJ04caoZE7DQ@mail.gmail.com>",
+      "from_name": "Erin Hodgess",
+      "from_email_hash": "ac639128bb874866c754d5dc13bfc895ac4076b6eeee1c741127f9a3c34dd723",
+      "date": "2026-12-09T19:39:01Z",
+      "subject": "[R] Trouble loading libraries",
+      "subject_clean": "Trouble loading libraries",
+      "in_reply_to": "<20261209223337.2d4d7be0@Tarkus>",
+      "references": [
+        "<CACxE24mOQ2MSoFFDpqq7ohXr78MfsmLvmJUCip3XPvdsnYKftw@mail.gmail.com>",
+        "<20261209223337.2d4d7be0@Tarkus>"
+      ],
+      "body_plain": "Thank you for your answer.\n\nThis is a personal laptop.\n\nIt worked like a charm!\n\nThank you so much!\n\nErin Hodgess, PhD\nmailto: erinm.hodgess at gmail.com\n\n\nOn Wed, Dec 9, 2026 at 12:33?PM Ivan Krylov <krylov.r00t at gmail.com> wrote:\n\n> ? Wed, 9 Dec 2026 12:17:51 -0700\n> Erin Hodgess <erinm.hodgess at gmail.com> ?????:\n>\n> >\n> 'C:/Users/erinm/AppData/Local/R/win-library/4.6/class/libs/x64/class.dll':\n> >   LoadLibrary failure:  An Application Control policy has blocked\n> > this file.\n>\n> The sessionInfo() output could be useful here. Is this on a personal or\n> a university-issued computer?\n>\n> \"Application Control policy\" hints that this might be due to Windows\n> 11's \"Smart App Control\" preventing unsigned dynamic libraries from\n> being loaded [*]. If this is the case, going to Windows Security -> App\n> & browser control -> Smart App Control and either adding an exception\n> for the R library or turning it off completely should help.\n>\n> If this is a university-issued computer, the problem could also be due\n> to \"App Control for Business\", for which there's no easy solution.\n>\n> --\n> Best regards,\n> Ivan\n>\n>\n> https://learn.microsoft.com/en-us/answers/questions/6075657/how-to-fix-vscode-exe-file-blocked-by-windows-appl\n>\n\n\t[[alternative HTML version deleted]]",
+      "body_snippet": "Thank you for your answer.\n\nThis is a personal laptop.\n\nIt worked like a charm!\n\nThank you so much!\n\nErin Hodgess, PhD\nmailto: erinm.hodgess at gmail.com\n\n\nOn Wed, Dec 9, 2026 at 12:33?PM Ivan Krylov ",
+      "thread_id": "thread-948a25956366",
+      "thread_depth": 2,
+      "month": "2026-12",
+      "source_url": "https://stat.ethz.ch/pipermail/r-help/2026-December/481902.html"
     }
   ],
   "threads": [
@@ -36,6 +92,18 @@
       "started": "2026-12-01T19:33:29Z",
       "last_reply": "2026-12-01T19:33:29Z",
       "root_message_id": "msg-73b7ac1f30ab"
+    },
+    {
+      "id": "thread-948a25956366",
+      "subject": "Trouble loading libraries",
+      "message_count": 3,
+      "participants": [
+        "Erin Hodgess",
+        "Ivan Krylov"
+      ],
+      "started": "2026-12-09T19:17:51Z",
+      "last_reply": "2026-12-09T19:39:01Z",
+      "root_message_id": "msg-948a25956366"
     }
   ]
 }
