@@ -115,6 +115,26 @@
       "thread_depth": 1,
       "month": "2026-12",
       "source_url": "https://stat.ethz.ch/pipermail/r-help/2026-December/481904.html"
+    },
+    {
+      "id": "msg-fb36acba6f19",
+      "message_id": "<50d04e5b-4f22-4e79-a1ea-ceb67c749361@umft.ro>",
+      "from_name": "Leonard Mada",
+      "from_email_hash": "714a67c74f43226b97498f346930037eef7afc4f2690edab86c399cb356b44c2",
+      "date": "2026-12-22T21:06:04Z",
+      "subject": "[R] Easier conversion of class integrate to data.frame",
+      "subject_clean": "Easier conversion of class integrate to data.frame",
+      "in_reply_to": "<CAP01uRn8GdMbHroVLXBF8iui_8E507uLsTutHCBHgw-4gY66fw@mail.gmail.com>",
+      "references": [
+        "<21b8767f-a143-4df0-9edf-992b2f369f16@umft.ro>",
+        "<CAP01uRn8GdMbHroVLXBF8iui_8E507uLsTutHCBHgw-4gY66fw@mail.gmail.com>"
+      ],
+      "body_plain": "Dear Gabor,\n\nThank you very much for the response.\n\nI received in the meantime another suggestion based entirely on native \nR. The major issue that I had initially was to figure out what was going \non with the strange error caused by the call-object (which was not obvious).\n\nI post here the alternative solution as well - maybe it can be helpful \nto others. By the way, it would be nice to have it in base-R, e.g. the \nlisting can be used to profile certain difficult integrals.\n\nrbind.integrate <- function(...) {\n ? ? f <- function(x) {\n ? ? ? ? x[[\"call\"]] <- NULL;\n ? ? ? ? x;\n ? ? }\n ? ? dots <- list(...);\n ? ? Reduce(rbind.data.frame, lapply(dots, f), init = data.frame());\n}\n\n# Note: it drops the call.\n\n### Initial Example:\nn = 10\nlim = seq(0, n) * 1000;\n# Upper = Inf, but works poorly with trig-integrals;\nz = lapply(seq(n), \\(id) integrate(\\(x) cos(pi/2*x) / (x^2+1), lim[id], \nlim[id+1], rel.tol=1E-12, subdivisions = 2027))\n\ntmp = do.call(rbind, z)\nsum(tmp$value) - pi/2 * exp(-pi/2);\n#? -8.109624e-13 # Accuracy is quite good!\n\nintegrate(\\(x) cos(pi/2*x) / (x^2+1), 0, Inf, subdivisions = 2027, \nrel.tol=1E-10)\n# Error in integrate(function(x) cos(pi/2 * x)/(x^2 + 1), 0, Inf, \nsubdivisions = 2027,? :\n#? maximum number of subdivisions reached\n\nSincerely,\n\nLeonard\n\n\nOn 12/20/2026 9:21 PM, Gabor Grothendieck wrote:\n> We can convert it to a tibble like this:\n>\n>    > library(purrr)\n>    > map_df(z, \\(x) { x$call <- list(x$call); unclass(x) })\n>    # A tibble: 10 ? 5\n>          value abs.error subdivisions message call\n>          <dbl>     <dbl>        <int> <chr>   <list>\n>     1 3.27e- 1  9.67e-13          150 OK      <language>\n>     2 7.09e-10  1.05e-13          128 OK      <language>\n>     3 7.13e-11  3.49e-14          128 OK      <language>\n>     4 1.74e-11  1.74e-14          128 OK      <language>\n>     5 6.18e-12  1.05e-14          128 OK      <language>\n>     6 2.73e-12  6.98e-15          128 OK      <language>\n>     7 1.39e-12  4.98e-15          128 OK      <language>\n>     8 7.80e-13  3.74e-15          128 OK      <language>\n>     9 4.71e-13  2.91e-15          128 OK      <language>\n>    10 3.01e-13  2.33e-15          128 OK      <language>\n>\n> On Sun, Dec 20, 2026 at 11:41?AM Leonard Mada<lmada at umft.ro> wrote:\n>> Dear R-Help List,\n>>\n>> It would be helpful to have an easier way to convert class integrate to\n>> a data.frame.\n>>\n>> I went through a number of issues when performing such a conversion -\n>> see below.\n>>\n>> Sincerely,\n>>\n>> Leonard\n>>\n>> ###\n>> n = 10\n>> lim = seq(0, n) * 1000;\n>> # Upper = Inf, but works poorly with trig-integrals;\n>> z = lapply(seq(n), \\(id) integrate(\\(x) cos(pi/2*x) / (x^2+1), lim[id],\n>> lim[id+1], rel.tol=1E-12, subdivisions = 2027))\n>>\n>> tmp = do.call(rbind, z)\n>> tmp$value # Error/NULL: NOT data.frame\n>>\n>> tmp = lapply(z, as.data.frame)\n>> # Error in as.data.frame.default(X[[i]], ...) :\n>> #  cannot coerce class ?\"integrate\"? to a data.frame\n>>\n>>\n>> tmp = lapply(z, \\(x) as.data.frame(unclass(x)))\n>> # Error in as.data.frame.list(unclass(x)) : object 'id' not found\n>> # Note: very confusing!\n>>\n>>\n>> # Note: NOT very robust; (but robust way is too long)\n>> tmp = lapply(z, \\(x) as.data.frame(unclass(x)[-5]))\n>> tmp = do.call(rbind, tmp)\n>>\n>> sum(tmp$value) - pi/2 * exp(-pi/2);\n>> # [1] -8.109624e-13 # Nice: almost exact;\n>>\n>>\n>> ### Another Check:\n>> lim = seq(0, n) * 600;\n>> z = lapply(seq(n), \\(id) integrate(\\(x) cos(pi/2*x) / (x^4+1), lim[id],\n>> lim[id+1], rel.tol=1E-12, subdivisions = 2027))\n>> tmp = lapply(z, \\(x) as.data.frame(unclass(x)[-5]))\n>> tmp = do.call(rbind, tmp)\n>>\n>> rt1 = exp(c(1i, 3i)*pi/4);\n>> res = pi/4 * sum(Im(rt1*exp(pi/2*rt1*1i)));\n>> sum(tmp$value) - res;\n>> # [1] 2.464695e-14 # Almost exact;\n>>\n>> ______________________________________________\n>> R-help at r-project.org mailing list -- To UNSUBSCRIBE and more, see\n>> https://stat.ethz.ch/mailman/listinfo/r-help\n>> PLEASE do read the posting guidehttps://www.R-project.org/posting-guide.html\n>> and provide commented, minimal, self-contained, reproducible code.\n>\n>\n\t[[alternative HTML version deleted]]",
+      "body_snippet": "Dear Gabor,\n\nThank you very much for the response.\n\nI received in the meantime another suggestion based entirely on native \nR. The major issue that I had initially was to figure out what was going \non",
+      "thread_id": "thread-1ae98e759f13",
+      "thread_depth": 2,
+      "month": "2026-12",
+      "source_url": "https://stat.ethz.ch/pipermail/r-help/2026-December/481905.html"
     }
   ],
   "threads": [
@@ -144,13 +164,13 @@
     {
       "id": "thread-1ae98e759f13",
       "subject": "Easier conversion of class integrate to data.frame",
-      "message_count": 2,
+      "message_count": 3,
       "participants": [
         "Gabor Grothendieck",
         "Leonard Mada"
       ],
       "started": "2026-12-20T16:41:21Z",
-      "last_reply": "2026-12-20T19:21:18Z",
+      "last_reply": "2026-12-22T21:06:04Z",
       "root_message_id": "msg-1ae98e759f13"
     }
   ]
