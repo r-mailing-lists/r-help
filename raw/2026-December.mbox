@@ -614,3 +614,154 @@ On 12/20/2026 9:21 PM, Gabor Grothendieck wrote:
 	[[alternative HTML version deleted]]
 
 
+From ggrothend|eck @end|ng |rom gm@||@com  Wed Dec 23 13:12:07 2026
+From: ggrothend|eck @end|ng |rom gm@||@com (Gabor Grothendieck)
+Date: Wed, 23 Dec 2026 07:12:07 -0500
+Subject: [R] Easier conversion of class integrate to data.frame
+In-Reply-To: <50d04e5b-4f22-4e79-a1ea-ceb67c749361@umft.ro>
+References: <21b8767f-a143-4df0-9edf-992b2f369f16@umft.ro>
+ <CAP01uRn8GdMbHroVLXBF8iui_8E507uLsTutHCBHgw-4gY66fw@mail.gmail.com>
+ <50d04e5b-4f22-4e79-a1ea-ceb67c749361@umft.ro>
+Message-ID: <CAP01uRnqjOjWB_ctgSQGsLF3CZFd=y_4uqLSbEGrxiE_x7kvxA@mail.gmail.com>
+
+or if base only is a requirement:
+
+# convert "integrate" class object to a one row data frame
+as.data.frame.integrate <- function(x) {
+  d <- data.frame(unclass(x)[-5])
+  d$call <- list(x$call)
+  d
+}
+
+do.call("rbind", lapply(z, as.data.frame))
+
+On Tue, Dec 22, 2026 at 4:06?PM Leonard Mada <lmada at umft.ro> wrote:
+>
+> Dear Gabor,
+>
+> Thank you very much for the response.
+>
+> I received in the meantime another suggestion based entirely on native R. The major issue that I had initially was to figure out what was going on with the strange error caused by the call-object (which was not obvious).
+>
+> I post here the alternative solution as well - maybe it can be helpful to others. By the way, it would be nice to have it in base-R, e.g. the listing can be used to profile certain difficult integrals.
+>
+> rbind.integrate <- function(...) {
+>     f <- function(x) {
+>         x[["call"]] <- NULL;
+>         x;
+>     }
+>     dots <- list(...);
+>     Reduce(rbind.data.frame, lapply(dots, f), init = data.frame());
+> }
+>
+> # Note: it drops the call.
+>
+> ### Initial Example:
+> n = 10
+> lim = seq(0, n) * 1000;
+> # Upper = Inf, but works poorly with trig-integrals;
+> z = lapply(seq(n), \(id) integrate(\(x) cos(pi/2*x) / (x^2+1), lim[id], lim[id+1], rel.tol=1E-12, subdivisions = 2027))
+>
+> tmp = do.call(rbind, z)
+> sum(tmp$value) - pi/2 * exp(-pi/2);
+> #  -8.109624e-13 # Accuracy is quite good!
+>
+> integrate(\(x) cos(pi/2*x) / (x^2+1), 0, Inf, subdivisions = 2027, rel.tol=1E-10)
+> # Error in integrate(function(x) cos(pi/2 * x)/(x^2 + 1), 0, Inf, subdivisions = 2027,  :
+> #  maximum number of subdivisions reached
+>
+> Sincerely,
+>
+> Leonard
+>
+>
+> On 12/20/2026 9:21 PM, Gabor Grothendieck wrote:
+>
+> We can convert it to a tibble like this:
+>
+>   > library(purrr)
+>   > map_df(z, \(x) { x$call <- list(x$call); unclass(x) })
+>   # A tibble: 10 ? 5
+>         value abs.error subdivisions message call
+>         <dbl>     <dbl>        <int> <chr>   <list>
+>    1 3.27e- 1  9.67e-13          150 OK      <language>
+>    2 7.09e-10  1.05e-13          128 OK      <language>
+>    3 7.13e-11  3.49e-14          128 OK      <language>
+>    4 1.74e-11  1.74e-14          128 OK      <language>
+>    5 6.18e-12  1.05e-14          128 OK      <language>
+>    6 2.73e-12  6.98e-15          128 OK      <language>
+>    7 1.39e-12  4.98e-15          128 OK      <language>
+>    8 7.80e-13  3.74e-15          128 OK      <language>
+>    9 4.71e-13  2.91e-15          128 OK      <language>
+>   10 3.01e-13  2.33e-15          128 OK      <language>
+>
+> On Sun, Dec 20, 2026 at 11:41?AM Leonard Mada <lmada at umft.ro> wrote:
+>
+> Dear R-Help List,
+>
+> It would be helpful to have an easier way to convert class integrate to
+> a data.frame.
+>
+> I went through a number of issues when performing such a conversion -
+> see below.
+>
+> Sincerely,
+>
+> Leonard
+>
+> ###
+> n = 10
+> lim = seq(0, n) * 1000;
+> # Upper = Inf, but works poorly with trig-integrals;
+> z = lapply(seq(n), \(id) integrate(\(x) cos(pi/2*x) / (x^2+1), lim[id],
+> lim[id+1], rel.tol=1E-12, subdivisions = 2027))
+>
+> tmp = do.call(rbind, z)
+> tmp$value # Error/NULL: NOT data.frame
+>
+> tmp = lapply(z, as.data.frame)
+> # Error in as.data.frame.default(X[[i]], ...) :
+> #  cannot coerce class ?"integrate"? to a data.frame
+>
+>
+> tmp = lapply(z, \(x) as.data.frame(unclass(x)))
+> # Error in as.data.frame.list(unclass(x)) : object 'id' not found
+> # Note: very confusing!
+>
+>
+> # Note: NOT very robust; (but robust way is too long)
+> tmp = lapply(z, \(x) as.data.frame(unclass(x)[-5]))
+> tmp = do.call(rbind, tmp)
+>
+> sum(tmp$value) - pi/2 * exp(-pi/2);
+> # [1] -8.109624e-13 # Nice: almost exact;
+>
+>
+> ### Another Check:
+> lim = seq(0, n) * 600;
+> z = lapply(seq(n), \(id) integrate(\(x) cos(pi/2*x) / (x^4+1), lim[id],
+> lim[id+1], rel.tol=1E-12, subdivisions = 2027))
+> tmp = lapply(z, \(x) as.data.frame(unclass(x)[-5]))
+> tmp = do.call(rbind, tmp)
+>
+> rt1 = exp(c(1i, 3i)*pi/4);
+> res = pi/4 * sum(Im(rt1*exp(pi/2*rt1*1i)));
+> sum(tmp$value) - res;
+> # [1] 2.464695e-14 # Almost exact;
+>
+> ______________________________________________
+> R-help at r-project.org mailing list -- To UNSUBSCRIBE and more, see
+> https://stat.ethz.ch/mailman/listinfo/r-help
+> PLEASE do read the posting guide https://www.R-project.org/posting-guide.html
+> and provide commented, minimal, self-contained, reproducible code.
+>
+>
+
+
+-- 
+Statistics & Software Consulting
+GKX Group, GKX Associates Inc.
+tel: 1-877-GKX-GROUP
+email: ggrothendieck at gmail.com
+
+
